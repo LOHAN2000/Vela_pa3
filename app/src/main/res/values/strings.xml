@@ -1,0 +1,8 @@
+<resources>
+    <string name="app_name">Vela_pa3</string>
+    <string name="navigation_drawer_open">Abrir menú</string>
+    <string name="navigation_drawer_close">Cerrar menú</string>
+    <string name="title_activity_splash">Splash</string>
+
+    <string name="hello_blank_fragment">Hello blank fragment</string>
+</resources>

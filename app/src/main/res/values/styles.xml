@@ -1,0 +1,34 @@
+<resources>
+    <!-- Tema general de la app -->
+    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/colorToolbar</item>
+        <item name="colorPrimaryVariant">@color/colorToolbar</item>
+        <item name="colorSecondary">@color/colorButtonBackground</item>
+        <item name="android:fontFamily">sans-serif</item>
+    </style>
+
+    <style name="ToolbarEstilo">
+        <item name="android:background">@color/colorToolbar</item>
+        <item name="titleTextColor">@color/colorTextToolbar</item>
+    </style>
+
+    <style name="BotonEstilo">
+        <item name="android:backgroundTint">@color/colorButtonBackground</item>
+        <item name="android:textColor">@color/colorButtonText</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:padding">12dp</item>
+    </style>
+
+    <style name="ResultadoText">
+        <item name="android:textColor">@color/colorTextHighlight</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="EditTextEstilo">
+        <item name="android:textColor">@color/colorTextDefault</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:backgroundTint">@color/colorTextHighlight</item>
+        <item name="android:textColorHint">@color/colorHintText</item>
+    </style>
+</resources>
