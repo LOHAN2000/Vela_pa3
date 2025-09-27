@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "930524961331",
+    "project_id": "pa03-anjhelo-vela",
+    "storage_bucket": "pa03-anjhelo-vela.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:930524961331:android:21f80ef00029bf5d056146",
+        "android_client_info": {
+          "package_name": "com.aevy.vela_pa3"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCXlfBWfCWsuibY0U_Xrjb2XAfVdWYpb7w"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

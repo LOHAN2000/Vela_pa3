@@ -1,66 +1,125 @@
 package com.aevy.vela_pa3.fragments;
 
 import android.os.Bundle;
-
-import androidx.fragment.app.Fragment;
-
+import android.text.TextUtils;
+import android.util.Log;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.Toast;
 
+import androidx.annotation.NonNull;
+import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 import com.aevy.vela_pa3.R;
+import com.aevy.vela_pa3.Message;
+import com.aevy.vela_pa3.MessageAdapter;
+import com.google.firebase.database.DataSnapshot;
+import com.google.firebase.database.DatabaseError;
+import com.google.firebase.database.DatabaseReference;
+import com.google.firebase.database.FirebaseDatabase;
+import com.google.firebase.database.ValueEventListener;
 
-/**
- * A simple {@link Fragment} subclass.
- * Use the {@link Registry#newInstance} factory method to
- * create an instance of this fragment.
- */
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
 public class Registry extends Fragment {
 
-    // TODO: Rename parameter arguments, choose names that match
-    // the fragment initialization parameters, e.g. ARG_ITEM_NUMBER
-    private static final String ARG_PARAM1 = "param1";
-    private static final String ARG_PARAM2 = "param2";
+    private EditText etNombre, etCorreo, etMensaje;
+    private Button btnGuardar;
+    private RecyclerView rvMensajes;
+    private MessageAdapter adapter;
+    private List<Message> lista = new ArrayList<>();
 
-    // TODO: Rename and change types of parameters
-    private String mParam1;
-    private String mParam2;
-
-    public Registry() {
-        // Required empty public constructor
-    }
-
-    /**
-     * Use this factory method to create a new instance of
-     * this fragment using the provided parameters.
-     *
-     * @param param1 Parameter 1.
-     * @param param2 Parameter 2.
-     * @return A new instance of fragment Registry.
-     */
-    // TODO: Rename and change types and number of parameters
-    public static Registry newInstance(String param1, String param2) {
-        Registry fragment = new Registry();
-        Bundle args = new Bundle();
-        args.putString(ARG_PARAM1, param1);
-        args.putString(ARG_PARAM2, param2);
-        fragment.setArguments(args);
-        return fragment;
-    }
+    private DatabaseReference dbRef;
+    private ValueEventListener valueListener;
 
     @Override
-    public void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        if (getArguments() != null) {
-            mParam1 = getArguments().getString(ARG_PARAM1);
-            mParam2 = getArguments().getString(ARG_PARAM2);
+    public View onCreateView(@NonNull LayoutInflater inflater, ViewGroup container,
+                             Bundle savedInstanceState) {
+        View view = inflater.inflate(R.layout.fragment_registry, container, false);
+
+        etNombre = view.findViewById(R.id.etNombre);
+        etCorreo = view.findViewById(R.id.etCorreo);
+        etMensaje = view.findViewById(R.id.etMensaje);
+        btnGuardar = view.findViewById(R.id.btnGuardar);
+
+        rvMensajes = view.findViewById(R.id.rvMensajes);
+        rvMensajes.setLayoutManager(new LinearLayoutManager(getContext()));
+        adapter = new MessageAdapter(lista);
+        rvMensajes.setAdapter(adapter);
+
+        dbRef = FirebaseDatabase.getInstance().getReference("mensajes");
+
+        valueListener = new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                lista.clear();
+                for (DataSnapshot ds : snapshot.getChildren()) {
+                    Message m = ds.getValue(Message.class);
+                    if (m != null) {
+                        if (m.getId() == null || m.getId().isEmpty()) {
+                            m.setId(ds.getKey());
+                        }
+                        lista.add(m);
+                    }
+                }
+                Collections.sort(lista, (a, b) -> Long.compare(b.getTimestamp(), a.getTimestamp()));
+                adapter.setItems(lista);
+            }
+
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {
+                Log.e("Firebase", "Listener cancelled: " + error.getMessage());
+            }
+        };
+
+        dbRef.addValueEventListener(valueListener);
+
+        btnGuardar.setOnClickListener(v -> guardarMensaje());
+
+        return view;
+    }
+
+    private void guardarMensaje() {
+        String nombre = etNombre.getText().toString().trim();
+        String correo = etCorreo.getText().toString().trim();
+        String mensaje = etMensaje.getText().toString().trim();
+
+        if (TextUtils.isEmpty(nombre) || TextUtils.isEmpty(correo) || TextUtils.isEmpty(mensaje)) {
+            Toast.makeText(getContext(), "Completa todos los campos", Toast.LENGTH_SHORT).show();
+            return;
+        }
+
+        String id = dbRef.push().getKey();
+        Message m = new Message();
+        m.setId(id);
+        m.setName(nombre);
+        m.setEmail(correo);
+        m.setMessage(mensaje);
+
+        if (id != null) {
+            dbRef.child(id).setValue(m).addOnCompleteListener(task -> {
+                if (task.isSuccessful()) {
+                    dbRef.child(id).child("timestamp").setValue(com.google.firebase.database.ServerValue.TIMESTAMP);
+                    Toast.makeText(getContext(), "Mensaje guardado", Toast.LENGTH_SHORT).show();
+                    etMensaje.setText("");
+                } else {
+                    Toast.makeText(getContext(), "Error al guardar", Toast.LENGTH_SHORT).show();
+                }
+            });
+        } else {
+            Toast.makeText(getContext(), "No se pudo generar id", Toast.LENGTH_SHORT).show();
         }
     }
 
     @Override
-    public View onCreateView(LayoutInflater inflater, ViewGroup container,
-                             Bundle savedInstanceState) {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.fragment_registry, container, false);
+    public void onDestroyView() {
+        super.onDestroyView();
+        if (valueListener != null) dbRef.removeEventListener(valueListener);
     }
 }
